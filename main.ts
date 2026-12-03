@@ -619,17 +619,21 @@ const FILTER_MAX = 64;
 function makeSearcher(p: Puzzle, ws: LineWork): Searcher {
   const { width: W, height: H, rows, cols } = p;
   const prop = new Propagator(p, ws);
-  const lineBuf = new Int8Array(Math.max(W, H));
+  // Separate row/column scratch buffers: readRow and readCol must never
+  // alias each other (a shared buffer would silently corrupt a line that
+  // is still being read while the other is filled).
+  const rowBuf = new Int8Array(W);
+  const colBuf = new Int8Array(H);
   const allRows: number[] = Array.from({ length: H }, (_, i) => i);
   const allCols: number[] = Array.from({ length: W }, (_, i) => i);
 
   const readRow = (grid: Int8Array, y: number): Int8Array => {
-    for (let x = 0; x < W; x++) lineBuf[x] = grid[y * W + x]!;
-    return lineBuf.subarray(0, W);
+    for (let x = 0; x < W; x++) rowBuf[x] = grid[y * W + x]!;
+    return rowBuf;
   };
   const readCol = (grid: Int8Array, x: number): Int8Array => {
-    for (let y = 0; y < H; y++) lineBuf[y] = grid[y * W + x]!;
-    return lineBuf.subarray(0, H);
+    for (let y = 0; y < H; y++) colBuf[y] = grid[y * W + x]!;
+    return colBuf;
   };
 
   /** First unknown cell of the line (row or column) with the fewest unknowns. */
