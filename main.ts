@@ -799,7 +799,7 @@ function makeSearcher(p: Puzzle, ws: LineWork): Searcher {
 
 // ---------------------------------------------------------------------------
 // One puzzle, one budget slice. A puzzle that spends its slice is answered
-// with its best partial grid (unknowns as empty): valid format, no points,
+// with the blank grid (all unknowns as empty): valid format, no points,
 // and the rest of the set keeps its own budget.
 // ---------------------------------------------------------------------------
 
@@ -817,8 +817,8 @@ function solvePuzzle(
   const ws = new LineWork(maxLen, maxBlocks);
   const startUsed = global.used;
   const slice = new Budget(Math.min(workLimit, global.limit - startUsed));
-  // The slice shares the global counter through `used`: charge the slice's
-  // own limit, then fold its spend into the global tally.
+  // The slice is a separate Budget. After the puzzle finishes, fold its
+  // spend back into the global tally so subsequent puzzles see the right total.
   const grid = new Int8Array(p.width * p.height);
   const searcher = makeSearcher(p, ws);
   // No separate initial propagation: the searcher's first prop.run seeds

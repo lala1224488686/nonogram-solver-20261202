@@ -42,7 +42,7 @@ Exact DP line solving to a fixed point, then depth-first search:
   The budget also bounds the wall time: the grader kills a run past
   60 s and scores nothing, so the per-puzzle caps are sized to keep the
   set well inside the wall (see below). A puzzle that spends its slice
-  is answered with its best partial grid (unknowns as empty): valid
+  is answered with the blank grid (all unknowns as empty): valid
   format, no points, and the rest of the set keeps its own budget.
 
 ## Results
