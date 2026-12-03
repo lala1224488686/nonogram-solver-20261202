@@ -127,12 +127,13 @@ function solveLine(
   const W2 = L + 2;
   const { fwd, bwd, prefFilled, prefEmpty, canEmpty, fillMark } = ws;
 
-  // Zero the tables first: the DP never writes the boundary entries
-  // fwd[j][0] (j >= 1) and bwd[j][L] (j < k), whose correct value is 0,
-  // and this workspace is shared across lines of different lengths, so a
-  // previous call's values at those indices would otherwise leak in.
-  fwd.fill(0);
-  bwd.fill(0);
+  // Zero only the used slice: the DP writes fwd[j][i] for j <= k, i <= L
+  // and bwd[j][i] for j <= k, i <= L+1, and every read stays inside those
+  // bounds, so entries past them (stale from a longer line) are never read.
+  // The boundary entries fwd[j][0] (j >= 1) and bwd[j][L] (j < k) are
+  // inside the slice and are zeroed here, as they must be.
+  fwd.fill(0, 0, (k + 1) * (L + 1));
+  bwd.fill(0, 0, (k + 1) * (L + 2));
 
   for (let i = 0; i < L; i++) {
     prefFilled[i + 1] = prefFilled[i] + (cells[i] === FILLED ? 1 : 0);
@@ -820,16 +821,11 @@ function solvePuzzle(
   // own limit, then fold its spend into the global tally.
   const grid = new Int8Array(p.width * p.height);
   const searcher = makeSearcher(p, ws);
-  // Propagate once so the search starts from the fixed point (the
-  // searcher would do this anyway). Every cell the search sets is proven
-  // by exact propagation or by the search's own backtracking.
-  const prop0 = new Propagator(p, ws);
-  const st0 = prop0.run(grid, slice);
-  if (st0 === 'solved') {
-    const spent0 = slice.used;
-    global.used = startUsed + spent0;
-    return { grid, solved: true, work: spent0 };
-  }
+  // No separate initial propagation: the searcher's first prop.run seeds
+  // every line and runs to the same fixed point, so a second sweep here
+  // would only re-charge the budget for work already done. Every cell
+  // the search sets is proven by exact propagation or by the search's
+  // own backtracking.
   const solvedGrid = searcher.solve(grid, slice);
   const spent = slice.used;
   global.used = startUsed + spent;
