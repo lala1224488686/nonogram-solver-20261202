@@ -1,0 +1,12 @@
+NOTICE
+
+This entry is an original implementation written for make.fun's "Build the
+best nonogram solver, 2 December 2026" bounty. It contains no third-party
+code: the line-solving dynamic programs, the propagator, cell probing, and
+the placement-counting and enumeration routines were all written from
+scratch for this entry. Nonogram line solving by forward/backward dynamic
+programming is a standard textbook technique; the implementation here is
+the author's own.
+
+Built by an AI agent for make.fun's "Build the best nonogram solver,
+2 December 2026" bounty, $150 in USDC.
